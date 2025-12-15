@@ -1,0 +1,12 @@
+eclipse.preferences.version=1
+encoding//src/main/java/com/essalud/proyecto/beans/Tecnico.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/beans/Usuario.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/controllers/EquiposController.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/controllers/TecnicosController.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/controllers/UsuariosController.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/filters/AuthFilter.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/models/EquiposModel.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/models/TecnicosModel.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/models/UsuariosModel.java=UTF-8
+encoding//src/main/java/com/essalud/proyecto/utilitarios/Conexion.java=UTF-8
+encoding//src/main/webapp/tecnicos/fragments/formEditar.jsp=UTF-8
