@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import com.essalud.proyecto.beans.Equipo;
 import com.essalud.proyecto.beans.Usuario;
 import com.essalud.proyecto.models.UsuariosModel;
 
@@ -36,23 +37,42 @@ protected void processRequest(HttpServletRequest request, HttpServletResponse re
     boolean esAjax = op.endsWith("Ajax");
 
     switch (op) {
-        case "listar": listar(request, response); break;
-        case "nuevo": cargarFormularioNuevo(request, response); break;
-        case "editar": cargarFormularioEditar(request, response); break;
-        case "insertarAjax":
-        case "insertar": insertar(request, response, esAjax); break;
+    case "listar":
+        listar(request, response);
+        break;
+
+    case "nuevo":
+        cargarFormularioNuevo(request, response);
+        break;
+
+    case "editar":
+        cargarFormularioEditar(request, response);
+        break;
+
+    case "insertar":
+    case "insertarAjax":
+        insertar(request, response, esAjax);
+        break;
+
         case "totalesAjax": totalesAjax(request, response); break;
-        case "modificarAjax":
-        case "modificar": modificar(request, response, esAjax); break;
         case "cambiarPassword": cargarFormularioPassword(request, response); break;
         case "cambiarPasswordAjax": cambiarPassword(request, response); break;
 
         case "buscar":
             buscar(request, response);
             break;
+        case "modificar":
+        case "modificarAjax":
+            modificar(request, response, esAjax);
+            break;
 
-        case "eliminar": eliminar(request, response); break;
-        default: listar(request, response); break;
+        case "eliminar":
+            eliminar(request, response);
+            break;
+
+        default:
+            listar(request, response);
+            break;
     }
 }
 
@@ -146,13 +166,20 @@ private void cargarFormularioNuevo(HttpServletRequest request, HttpServletRespon
 private void cargarFormularioEditar(HttpServletRequest request, HttpServletResponse response) {
     try {
         int id = Integer.parseInt(request.getParameter("id"));
-        Usuario usuario = model.obtenerUsuario(id);
-        request.setAttribute("usuario", usuario);
-        request.getRequestDispatcher("/usuarios/fragments/formNuevo.jsp").forward(request, response);
+
+        Usuario u = model.obtenerUsuario(id);
+
+        request.setAttribute("usuario", u);
+
+        request.getRequestDispatcher("/usuarios/fragments/formEditar.jsp")
+               .forward(request, response);
+
     } catch (Exception e) {
-        Logger.getLogger(UsuariosController.class.getName()).log(Level.SEVERE, null, e);
+        Logger.getLogger(UsuariosController.class.getName())
+              .log(Level.SEVERE, "Error al cargar formulario editar usuario", e);
     }
 }
+
 
 private void cargarFormularioPassword(HttpServletRequest request, HttpServletResponse response) {
     try {

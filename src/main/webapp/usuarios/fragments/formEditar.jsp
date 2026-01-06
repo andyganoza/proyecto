@@ -8,9 +8,11 @@ if(usuario == null) {
 }
 %>
 
+
 <form action="<%=url%>UsuariosController" method="POST" id="formUsuario" class="needs-validation" novalidate>
-    <input type="hidden" name="op" value="modificarAjax">
-    <input type="hidden" name="id" value="<%=usuario.getIdUsuario()%>">
+<input type="hidden" name="op" value="modificar">
+<input type="hidden" name="id" value="<%= usuario.getIdUsuario() %>">
+
     
     <div class="row">
         <div class="col-md-12 mb-3">

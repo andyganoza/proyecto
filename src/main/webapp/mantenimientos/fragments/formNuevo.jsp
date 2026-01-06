@@ -1,76 +1,90 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.essalud.proyecto.beans.Mantenimiento"%>
 <%@ page import="com.essalud.proyecto.beans.Tecnico"%>
 <%@ page import="java.util.List"%>
-<%@ page import="com.essalud.proyecto.beans.Mantenimiento"%>
+
 <%
-    String url = request.getContextPath() + "/";
-    List<Tecnico> tecnicos = (List<Tecnico>) request.getAttribute("tecnicosActivos");
-    Mantenimiento m = (Mantenimiento) request.getAttribute("mantenimiento");
-    if (m == null) m = new Mantenimiento();
+String url = request.getContextPath() + "/";
+Mantenimiento mantenimiento = (Mantenimiento) request.getAttribute("mantenimiento");
+if (mantenimiento == null) mantenimiento = new Mantenimiento();
+List<Tecnico> tecnicos = (List<Tecnico>) request.getAttribute("tecnicosActivos");
+boolean esNuevo = (mantenimiento.getIdMantenimiento() == 0);
 %>
 
-<form id="formMantNuevo" action="<%=url%>MantenimientosController" method="POST">
-    <input type="hidden" name="op" value="insertar">
+<form action="<%=url%>MantenimientosController" method="POST" id="formMantenimiento">
+    <input type="hidden" name="op" value="<%= esNuevo ? "insertar" : "modificar" %>">
+    <input type="hidden" name="id" value="<%= mantenimiento.getIdMantenimiento() %>">
+
+    <!-- TIPO DE INCIDENCIA -->
     <div class="mb-3">
-        <label class="form-label">Código incidencia *</label>
-        <input type="text" name="codigoIncidencia" class="form-control" required maxlength="50" value="<%= m.getCodigoIncidencia() != null ? m.getCodigoIncidencia() : "" %>">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Título *</label>
-        <input type="text" name="titulo" class="form-control" required maxlength="200" value="<%= m.getTitulo() != null ? m.getTitulo() : "" %>">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Descripción problema *</label>
-        <textarea name="descripcionProblema" class="form-control" rows="4" required><%= m.getDescripcionProblema() != null ? m.getDescripcionProblema() : "" %></textarea>
-    </div>
-
-    <div class="row g-2">
-        <div class="col-md-4 mb-2">
-            <label>Tipo</label>
-            <input type="text" name="tipoIncidencia" class="form-control" value="<%= m.getTipoIncidencia() != null ? m.getTipoIncidencia() : "" %>">
-        </div>
-        <div class="col-md-4 mb-2">
-            <label>Prioridad</label>
-            <select name="prioridad" class="form-select">
-                <option value="ALTA">ALTA</option>
-                <option value="MEDIA" selected>MEDIA</option>
-                <option value="BAJA">BAJA</option>
-            </select>
-        </div>
-        <div class="col-md-4 mb-2">
-            <label>Estado</label>
-            <select name="estado" class="form-select">
-                <option value="PENDIENTE" selected>PENDIENTE</option>
-                <option value="EN_PROCESO">EN_PROCESO</option>
-                <option value="RESUELTO">RESUELTO</option>
-                <option value="CERRADO">CERRADO</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="mb-3 mt-2">
-        <label>Técnico (Activo)</label>
-        <select name="tecnicoId" class="form-select">
-            <option value="">-- Sin asignar --</option>
-            <% if (tecnicos != null) {
-                for (Tecnico t : tecnicos) {
-            %>
-            <option value="<%= t.getIdTecnico() %>"><%= t.getNombreCompleto() %> (<%= t.getCodigoTecnico() %>)</option>
-            <%  }
-            } %>
+        <label class="form-label">
+            <i class="fas fa-exclamation-triangle me-1"></i> Tipo de Incidencia <span class="text-danger">*</span>
+        </label>
+        <select name="tipoIncidencia" class="form-select" required>
+            <option value="">-- Seleccione --</option>
+            <option value="SOFTWARE" <%= "SOFTWARE".equalsIgnoreCase(mantenimiento.getTipoIncidencia()) ? "selected" : "" %>>SOFTWARE</option>
+            <option value="HARDWARE" <%= "HARDWARE".equalsIgnoreCase(mantenimiento.getTipoIncidencia()) ? "selected" : "" %>>HARDWARE</option>
         </select>
     </div>
 
+    <!-- DESCRIPCIÓN -->
+    <div class="mb-3">
+        <label class="form-label">
+            <i class="fas fa-align-left me-1"></i> Descripción <span class="text-danger">*</span>
+        </label>
+        <textarea name="descripcion" class="form-control" rows="3" required 
+                  placeholder="Describa detalladamente la incidencia..."><%= 
+            mantenimiento.getDescripcion() != null ? mantenimiento.getDescripcion() : "" %></textarea>
+    </div>
+
+    <!-- UBICACIÓN -->
+    <div class="mb-3">
+        <label class="form-label">
+            <i class="fas fa-map-marker-alt me-1"></i> Ubicación (Oficina) <span class="text-danger">*</span>
+        </label>
+        <input type="text" name="ubicacion" class="form-control" required
+               placeholder="Ej: Oficina de Sistemas, Piso 2"
+               value="<%= mantenimiento.getUbicacion() != null ? mantenimiento.getUbicacion() : "" %>">
+    </div>
+
+    <!-- TÉCNICO (Activo) -->
+    <div class="mb-3">
+        <label class="form-label"><i class="fas fa-user-cog me-1"></i> Técnico Asignado (Opcional)</label>
+        <select name="tecnicoId" class="form-select">
+            <option value="">-- Sin asignar --</option>
+
+            <%
+            if (tecnicos != null) {
+                Integer tecnicoActual = mantenimiento.getTecnicoId();
+                for (Tecnico t : tecnicos) {
+                    String sel = (tecnicoActual != null && tecnicoActual == t.getIdTecnico()) ? "selected" : "";
+            %>
+
+            <option value="<%= t.getIdTecnico() %>" <%= sel %>>
+                <%= t.getNombreCompleto() %> (<%= t.getCodigoTecnico() %>)
+            </option>
+
+            <%  }
+            } %>
+
+        </select>
+    </div>
+
+    <!-- Nota informativa para nuevo registro -->
+    <% if (esNuevo) { %>
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> 
+        La incidencia se registrará con estado <strong>PENDIENTE</strong> por defecto.
+    </div>
+    <% } %>
+
+    <!-- BOTONES -->
     <div class="mt-3 text-end">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Guardar
+        </button>
     </div>
 </form>
-
-<script>
-document.querySelector('#formMantNuevo').addEventListener('submit', function(e){
-    // handled by parent modal's intercept
-});
-</script>

@@ -115,11 +115,6 @@ if (usuarioLogueado == null) {
         </a>
     </li>
 
-    <li>
-        <a class="dropdown-item" href="<%=contextPath%>/usuarios/fragments/formPassword.jsp">
-            <i class="fas fa-key"></i> Cambiar Contraseña
-        </a>
-    </li>
 
     <li><hr class="dropdown-divider"></li>
 

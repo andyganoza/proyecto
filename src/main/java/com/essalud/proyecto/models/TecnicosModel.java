@@ -7,14 +7,44 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.essalud.proyecto.beans.Tecnico;
-import com.essalud.proyecto.dto.TecnicoEquiposDTO;
 import com.essalud.proyecto.utilitarios.Conexion;
+import com.essalud.proyecto.dto.MantenimientosPorTecnicoDTO;
 
 public class TecnicosModel extends Conexion {
 
     CallableStatement cs;
     ResultSet rs;
 
+ // Agregar este import
+
+    // Agregar este método en la clase TecnicosModel
+    public List<MantenimientosPorTecnicoDTO> reporteMantenimientosPorTecnico() {
+        List<MantenimientosPorTecnicoDTO> lista = new ArrayList<>();
+        try {
+            this.abrirConexion();
+            cs = conexion.prepareCall("{ CALL sp_reporteMantenimientosPorTecnico() }");
+            rs = cs.executeQuery();
+            while (rs.next()) {
+                MantenimientosPorTecnicoDTO dto = new MantenimientosPorTecnicoDTO(
+                    rs.getString("tecnico"),
+                    rs.getString("codigo_tecnico"),
+                    rs.getInt("total_mantenimientos"),
+                    rs.getInt("preventivos"),
+                    rs.getInt("correctivos"),
+                    rs.getInt("pendientes"),
+                    rs.getInt("completados")
+                );
+                lista.add(dto);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            this.cerrarConexion();
+        }
+        return lista;
+    }
+    
+    
     // LISTAR TODOS LOS TÉCNICOS
     public List<Tecnico> listarTecnicos() {
         List<Tecnico> lista = new ArrayList<>();
@@ -139,24 +169,4 @@ public class TecnicosModel extends Conexion {
         }
     }
 
-    // OBTENER EQUIPOS POR TÉCNICO
-    public List<TecnicoEquiposDTO> obtenerEquiposPorTecnico() {
-        List<TecnicoEquiposDTO> lista = new ArrayList<>();
-        try {
-            this.abrirConexion();
-            cs = conexion.prepareCall("{ CALL sp_obtenerEquiposPorTecnico() }");
-            rs = cs.executeQuery();
-            while (rs.next()) {
-                lista.add(new TecnicoEquiposDTO(
-                        rs.getString("tecnico"),
-                        rs.getInt("total")
-                ));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        } finally {
-            this.cerrarConexion();
-        }
-        return lista;
-    }
 }

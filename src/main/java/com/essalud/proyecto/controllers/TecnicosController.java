@@ -15,7 +15,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import com.essalud.proyecto.beans.Tecnico;
-import com.essalud.proyecto.dto.TecnicoEquiposDTO;
+import com.essalud.proyecto.dto.MantenimientosPorTecnicoDTO;
 import com.essalud.proyecto.models.TecnicosModel;
 import com.essalud.proyecto.utilitarios.UtilsJson;
 
@@ -56,11 +56,11 @@ public class TecnicosController extends HttpServlet {
             case "modificar":
                 modificar(request, response, esAjax);
                 break;
+            case "reporteMantenimientos":
+                reporteMantenimientos(request, response);
+                break;
             case "eliminar":
                 eliminar(request, response);
-                break;
-            case "reporte":
-                reporte(request, response);
                 break;
             default:
                 listar(request, response);
@@ -87,6 +87,56 @@ public class TecnicosController extends HttpServlet {
             request.getRequestDispatcher("/tecnicos/listaTecnicos.jsp").forward(request, response);
         } catch (ServletException | IOException e) {
             Logger.getLogger(TecnicosController.class.getName()).log(Level.SEVERE, null, e);
+        }
+    }
+
+    /* ================= REPORTE MANTENIMIENTOS POR TÉCNICO ================= */
+    private void reporteMantenimientos(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            System.out.println("=== INICIO reporteMantenimientos ===");
+            
+            List<MantenimientosPorTecnicoDTO> lista = model.reporteMantenimientosPorTecnico();
+            System.out.println("Lista obtenida, tamaño: " + (lista != null ? lista.size() : "NULL"));
+            
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            
+            StringBuilder json = new StringBuilder("[");
+            if (lista != null) {
+                for (int i = 0; i < lista.size(); i++) {
+                    MantenimientosPorTecnicoDTO dto = lista.get(i);
+                    if (i > 0) json.append(",");
+                    json.append("{");
+                    json.append("\"tecnico\":\"").append(dto.getTecnico() != null ? dto.getTecnico() : "Sin asignar").append("\",");
+                    json.append("\"codigoTecnico\":\"").append(dto.getCodigoTecnico() != null ? dto.getCodigoTecnico() : "-").append("\",");
+                    json.append("\"totalMantenimientos\":").append(dto.getTotalMantenimientos()).append(",");
+                    json.append("\"preventivos\":").append(dto.getPreventivos()).append(",");
+                    json.append("\"correctivos\":").append(dto.getCorrectivos()).append(",");
+                    json.append("\"pendientes\":").append(dto.getPendientes()).append(",");
+                    json.append("\"completados\":").append(dto.getCompletados());
+                    json.append("}");
+                }
+            }
+            json.append("]");
+            
+            System.out.println("JSON generado: " + json.toString());
+            
+            PrintWriter out = response.getWriter();
+            out.write(json.toString());
+            out.flush();
+            
+            System.out.println("=== FIN reporteMantenimientos OK ===");
+            
+        } catch (Exception e) {
+            System.out.println("=== ERROR en reporteMantenimientos ===");
+            e.printStackTrace();
+            try {
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
+                response.getWriter().write("[]");
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         }
     }
 
@@ -207,45 +257,7 @@ public class TecnicosController extends HttpServlet {
         listar(request, response);
     }
 
-    /* ================= REPORTE ================= */
-    private void reporte(HttpServletRequest request, HttpServletResponse response) {
-        try {
-            List<TecnicoEquiposDTO> datos = model.obtenerEquiposPorTecnico();
 
-            List<String> labels = new ArrayList<>();
-            List<Integer> values = new ArrayList<>();
-
-            for (TecnicoEquiposDTO d : datos) {
-                labels.add(d.getTecnico() == null ? "" : d.getTecnico());
-                values.add(d.getTotal() == null ? 0 : d.getTotal());
-            }
-
-            StringBuilder sb = new StringBuilder(256);
-            sb.append("{\"success\":true,\"mensaje\":\"OK\",\"data\":{");
-            sb.append("\"labels\":").append(UtilsJson.jsonArrayStrings(labels)).append(",");
-            sb.append("\"values\":").append(UtilsJson.jsonArrayInts(values));
-            sb.append("}}");
-
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
-            try (PrintWriter out = response.getWriter()) {
-                out.write(sb.toString());
-                out.flush();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            try {
-                response.setContentType("application/json");
-                response.setCharacterEncoding("UTF-8");
-                try (PrintWriter out = response.getWriter()) {
-                    out.write("{\"success\":false,\"mensaje\":\"Error al generar reporte\"}");
-                    out.flush();
-                }
-            } catch (IOException ex) {
-                ex.printStackTrace();
-            }
-        }
-    }
 
     /* ================= JSON UTILS ================= */
     private void enviarJSON(HttpServletResponse response, boolean success, String mensaje) {

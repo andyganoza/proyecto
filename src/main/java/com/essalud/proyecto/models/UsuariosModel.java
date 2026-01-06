@@ -155,15 +155,21 @@ public class UsuariosModel extends Conexion {
      * Obtiene un usuario por ID
      */
     public Usuario obtenerUsuario(int idUsuario) {
-        Usuario usuario = new Usuario();
+        Usuario usuario = null;
+
         try {
             String sql = "CALL sp_obtenerUsuario(?)";
             this.abrirConexion();
+
             cs = conexion.prepareCall(sql);
             cs.setInt(1, idUsuario);
-            rs = cs.executeQuery();
-            
-            if (rs.next()) {
+
+            // 👇 EJECUCIÓN CORRECTA PARA SP
+            cs.execute();
+            rs = cs.getResultSet();
+
+            if (rs != null && rs.next()) {
+                usuario = new Usuario();
                 usuario.setIdUsuario(rs.getInt("idusuario"));
                 usuario.setNombreUsuario(rs.getString("nombre_usuario"));
                 usuario.setNombreCompleto(rs.getString("nombre_completo"));
@@ -171,13 +177,17 @@ public class UsuariosModel extends Conexion {
                 usuario.setRol(rs.getString("rol"));
                 usuario.setEstado(rs.getString("estado"));
                 usuario.setFechaCreacion(rs.getTimestamp("fecha_creacion"));
+            } else {
+                System.out.println(">>> NO SE ENCONTRO USUARIO ID=" + idUsuario);
             }
-            this.cerrarConexion();
+
         } catch (Exception e) {
+            System.out.println(">>> ERROR obtenerUsuario ID=" + idUsuario);
             e.printStackTrace();
+        } finally {
             this.cerrarConexion();
-            return null;
         }
+
         return usuario;
     }
 

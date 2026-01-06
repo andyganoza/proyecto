@@ -32,8 +32,8 @@ String error = (String) request.getAttribute("error");
 
 <body>
 
-<jsp:include page="/layouts/navbar.jsp"></jsp:include>
-
+<!-- Navbar -->
+<jsp:include page="/components/navbar.jsp" />
 <div class="container container-box">
 
     <div class="card shadow">

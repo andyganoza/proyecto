@@ -87,6 +87,12 @@ public class EquiposController extends HttpServlet {
             request.setAttribute("totalOperativos", operativos);
             request.setAttribute("totalEnReparacion", enReparacion);
             request.setAttribute("totalInoperativos", inoperativos);
+            System.out.println("===== DEBUG LISTAR =====");
+            System.out.println("totalEquipos = " + total);
+            System.out.println("totalOperativos = " + operativos);
+            System.out.println("totalEnReparacion = " + enReparacion);
+            System.out.println("totalInoperativos = " + inoperativos);
+            System.out.println("========================");
 
             request.getRequestDispatcher("/equipos/listaEquipos.jsp").forward(request, response);
 

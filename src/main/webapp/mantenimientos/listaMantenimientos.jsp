@@ -2,6 +2,7 @@
 <%@ page import="java.util.List"%>
 <%@ page import="com.essalud.proyecto.beans.Mantenimiento"%>
 
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -11,6 +12,23 @@
 <meta charset="UTF-8">
 <title>Gestión de Mantenimientos</title>
 <style>
+.hero-section {
+    background: linear-gradient(135deg, #005C97 0%, #00ADEF 100%);
+    background-size: 400% 400%;
+    animation: moveGradient 5s ease infinite;
+    color: white;
+    padding: 60px 0;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes moveGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
 .card-fullcolor {
     padding: 25px;
     border-radius: 18px;
@@ -26,10 +44,12 @@
     cursor: pointer;
 }
 
-.bg-purple { background-color: #6c5ce7; }
-.bg-red { background-color: #dc3545; }
+.bg-blue { background-color: #007BFF; }
+.bg-orange { background-color: #fd7e14; }
 .bg-yellow { background-color: #FFC107; color: #000; }
 .bg-green { background-color: #28a745; }
+.bg-purple { background-color: #6f42c1; }
+.bg-cyan { background-color: #17a2b8; }
 
 .card-fullcolor .label {
     font-size: 16px;
@@ -49,6 +69,14 @@
     background: #212529;
     color: white;
 }
+
+.badge-software {
+    background-color: #6f42c1;
+}
+
+.badge-hardware {
+    background-color: #17a2b8;
+}
 </style>
 </head>
 <body>
@@ -63,33 +91,45 @@ if (request.getAttribute("listaMantenimientos") == null) {
 
 <div class="container mt-4">
     <h2 class="mb-4">
-        <i class="fas fa-tools"></i> Gestión de Mantenimientos
+        <i class="fas fa-tools"></i> Gestión de Mantenimientos e Incidencias
     </h2>
 
     <!-- Tarjetas de Resumen -->
     <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card-fullcolor bg-purple">
+        <div class="col-md-2">
+            <div class="card-fullcolor bg-blue">
                 <div class="label">Total</div>
                 <div class="number"><%= request.getAttribute("totalMantenimientos") %></div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card-fullcolor bg-red">
-                <div class="label">Prioridad Alta</div>
-                <div class="number"><%= request.getAttribute("totalAlta") %></div>
+        <div class="col-md-2">
+            <div class="card-fullcolor bg-orange">
+                <div class="label">Pendientes</div>
+                <div class="number"><%= request.getAttribute("totalPendientes") %></div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <div class="card-fullcolor bg-yellow">
-                <div class="label">Prioridad Media</div>
-                <div class="number"><%= request.getAttribute("totalMedia") %></div>
+                <div class="label">En Atención</div>
+                <div class="number"><%= request.getAttribute("totalEnAtencion") %></div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <div class="card-fullcolor bg-green">
-                <div class="label">Prioridad Baja</div>
-                <div class="number"><%= request.getAttribute("totalBaja") %></div>
+                <div class="label">Finalizados</div>
+                <div class="number"><%= request.getAttribute("totalFinalizados") %></div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card-fullcolor bg-purple">
+                <div class="label">Software</div>
+                <div class="number"><%= request.getAttribute("totalSoftware") %></div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card-fullcolor bg-cyan">
+                <div class="label">Hardware</div>
+                <div class="number"><%= request.getAttribute("totalHardware") %></div>
             </div>
         </div>
     </div>
@@ -108,69 +148,89 @@ if (request.getAttribute("listaMantenimientos") == null) {
     }
     %>
 
-    <!-- Botones -->
-    <button class="btn btn-primary mb-3" onclick="modalMant.abrir('nuevo')">
-        <i class="fas fa-plus"></i> Nuevo Mantenimiento
+    <!-- Botón Nueva Incidencia -->
+    <button class="btn btn-primary mb-3" onclick="modalMantenimiento.abrir('nuevo')">
+        <i class="fas fa-plus"></i> Nueva Incidencia
     </button>
 
-    <!-- Tabla -->
+    <button class="btn btn-secondary mb-3" onclick="toggleFiltro()">
+        <i class="fas fa-filter"></i> Filtrar búsqueda
+    </button>
+
+    <!-- CAJA DE FILTROS -->
+    <div id="filtroBox" class="card p-3 mb-3" style="display:none;">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <select id="filtroTipo" class="form-control">
+                    <option value="">-- Todos los Tipos --</option>
+                    <option value="SOFTWARE">SOFTWARE</option>
+                    <option value="HARDWARE">HARDWARE</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input id="filtroDescripcion" class="form-control" placeholder="Descripción">
+            </div>
+            <div class="col-md-3">
+                <input id="filtroUbicacion" class="form-control" placeholder="Ubicación">
+            </div>
+            <div class="col-md-3">
+                <select id="filtroEstado" class="form-control">
+                    <option value="">-- Todos los Estados --</option>
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="EN ATENCION">EN ATENCIÓN</option>
+                    <option value="FINALIZADO">FINALIZADO</option>
+                </select>
+            </div>
+            <div class="col-md-3 mt-2">
+                <button class="btn btn-danger w-100" onclick="limpiarFiltros()">
+                    <i class="fas fa-times"></i> Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Mantenimientos -->
     <div class="table-responsive">
         <table class="table table-striped table-hover table-bordered">
             <thead class="table-dark">
                 <tr>
                     <th><i class="fas fa-hashtag"></i> ID</th>
-                    <th><i class="fas fa-barcode"></i> Código</th>
-                    <th><i class="fas fa-heading"></i> Título</th>
-                    <th><i class="fas fa-exclamation-triangle"></i> Prioridad</th>
+                    <th><i class="fas fa-exclamation-triangle"></i> Tipo</th>
+                    <th><i class="fas fa-info-circle"></i> Descripción</th>
+                    <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
                     <th><i class="fas fa-toggle-on"></i> Estado</th>
                     <th><i class="fas fa-user-cog"></i> Técnico</th>
-                    <th><i class="fas fa-calendar"></i> Fecha</th>
-                    <th class="text-center"><i class="fas fa-cog"></i> Acciones</th>
+                    <th><i class="fas fa-calendar"></i> Fecha Registro</th>
+                    <th class="text-center"><i class="fas fa-cog"></i> Operaciones</th>
                 </tr>
             </thead>
             <tbody>
                 <%
-                List<Mantenimiento> lista = (List<Mantenimiento>) request.getAttribute("listaMantenimientos");
-                if (lista == null || lista.isEmpty()) {
+                List<Mantenimiento> listaMantenimientos = (List<Mantenimiento>) request.getAttribute("listaMantenimientos");
+                if (listaMantenimientos != null && !listaMantenimientos.isEmpty()) {
+                    for (Mantenimiento mant : listaMantenimientos) {
+                        String badgeEstado = "PENDIENTE".equals(mant.getEstado()) ? "bg-warning text-dark" : 
+                                             "EN ATENCION".equals(mant.getEstado()) ? "bg-info" : "bg-success";
+                        String badgeTipo = "SOFTWARE".equals(mant.getTipoIncidencia()) ? "badge-software" : "badge-hardware";
                 %>
                 <tr>
-                    <td colspan="8" class="text-center text-muted">
-                        <i class="fas fa-inbox"></i> No hay mantenimientos registrados
-                    </td>
-                </tr>
-                <%
-                } else {
-                    for (Mantenimiento m : lista) {
-                        String prioridad = m.getPrioridad() != null ? m.getPrioridad().toUpperCase() : "";
-                        String badgeClass = "secondary";
-                        if ("ALTA".equals(prioridad)) badgeClass = "danger";
-                        else if ("MEDIA".equals(prioridad)) badgeClass = "warning";
-                        else if ("BAJA".equals(prioridad)) badgeClass = "success";
-                %>
-                <tr>
-                    <td><code><%= m.getIdMantenimiento() %></code></td>
-                    <td><strong><%= m.getCodigoIncidencia() %></strong></td>
-                    <td><%= m.getTitulo() %></td>
-                    <td><span class="badge bg-<%= badgeClass %>"><%= prioridad %></span></td>
-                    <td><%= m.getEstado() %></td>
-                    <td><%= m.getTecnicoNombre() != null ? m.getTecnicoNombre() : "Sin asignar" %></td>
-                    <td>
-                        <%
-                        if (m.getFechaRegistro() != null) {
-                            out.print(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(m.getFechaRegistro()));
-                        }
-                        %>
-                    </td>
+                    <td><code><%= mant.getIdMantenimiento() %></code></td>
+                    <td><span class="badge <%= badgeTipo %>"><%= mant.getTipoIncidencia() %></span></td>
+                    <td><%= mant.getDescripcion() != null ? mant.getDescripcion() : "-" %></td>
+                    <td><%= mant.getUbicacion() != null ? mant.getUbicacion() : "-" %></td>
+                    <td><span class="badge <%= badgeEstado %>"><%= mant.getEstado() %></span></td>
+                    <td><%= mant.getTecnicoNombre() != null ? mant.getTecnicoNombre() : "Sin asignar" %></td>
+                    <td><%= mant.getFechaRegistro() != null ? mant.getFechaRegistro().toString().substring(0, 16) : "-" %></td>
                     <td class="text-center">
                         <div class="btn-group" role="group">
                             <button class="btn btn-warning btn-sm"
-                                onclick="modalMant.abrir('editar', <%= m.getIdMantenimiento() %>)"
-                                title="Editar">
+                                onclick="modalMantenimiento.abrir('editar', <%= mant.getIdMantenimiento() %>)"
+                                title="Modificar incidencia">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <button class="btn btn-danger btn-sm"
-                                onclick="eliminar(<%= m.getIdMantenimiento() %>)"
-                                title="Eliminar">
+                                onclick="eliminar(<%= mant.getIdMantenimiento() %>)"
+                                title="Eliminar incidencia">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -178,6 +238,14 @@ if (request.getAttribute("listaMantenimientos") == null) {
                 </tr>
                 <%
                     }
+                } else {
+                %>
+                <tr>
+                    <td colspan="8" class="text-center text-muted">
+                        <i class="fas fa-inbox"></i> No hay incidencias registradas
+                    </td>
+                </tr>
+                <%
                 }
                 %>
             </tbody>
@@ -185,14 +253,14 @@ if (request.getAttribute("listaMantenimientos") == null) {
     </div>
 </div>
 
-<!-- Modal -->
-<div class="modal fade" id="modalMant" tabindex="-1" aria-hidden="true" 
+<!-- Modal Universal para Mantenimientos -->
+<div class="modal fade" id="modalMantenimiento" tabindex="-1" aria-hidden="true" 
      data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="modalMantLabel">
-                    <i class="fas fa-tools"></i> Mantenimiento
+                <h5 class="modal-title" id="modalMantenimientoLabel">
+                    <i class="fas fa-tools"></i> Incidencia
                 </h5>
                 <button type="button" class="btn-close btn-close-white"
                     data-bs-dismiss="modal" id="btnCerrarModal"></button>
@@ -213,16 +281,16 @@ if (request.getAttribute("listaMantenimientos") == null) {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 <script>
-const modalMant = {
+const modalMantenimiento = {
     instance: null,
     procesando: false,
     init() { 
-        this.instance = new bootstrap.Modal(document.getElementById('modalMant')); 
+        this.instance = new bootstrap.Modal(document.getElementById('modalMantenimiento')); 
     },
     abrir(tipo, id = null) {
         this.resetear();
-        let titulo = tipo === 'nuevo' ? 'Nuevo Mantenimiento' : 'Editar Mantenimiento';
-        document.getElementById('modalMantLabel').innerHTML = '<i class="fas fa-tools"></i> ' + titulo;
+        let titulo = tipo === 'nuevo' ? 'Nueva Incidencia' : 'Editar Incidencia';
+        document.getElementById('modalMantenimientoLabel').innerHTML = '<i class="fas fa-tools"></i> ' + titulo;
         this.mostrarSpinner(); 
         this.instance.show();
         
@@ -341,11 +409,49 @@ const modalMant = {
 };
 
 function eliminar(id){ 
-    if(confirm('¿Está seguro de eliminar este mantenimiento?')) 
+    if(confirm('¿Está seguro de eliminar esta incidencia?')) 
         window.location.href='<%=url%>MantenimientosController?op=eliminar&id='+id; 
 }
 
-document.addEventListener('DOMContentLoaded', ()=>modalMant.init());
+document.addEventListener('DOMContentLoaded', ()=>modalMantenimiento.init());
+
+/* ===== FILTROS MANTENIMIENTOS ===== */
+function toggleFiltro() {
+    const box = document.getElementById("filtroBox");
+    box.style.display = (box.style.display === "none" || box.style.display === "") ? "block" : "none";
+}
+
+function aplicarFiltros() {
+    const valores = {
+        tipo: filtroTipo.value.toUpperCase(),
+        descripcion: filtroDescripcion.value.toLowerCase(),
+        ubicacion: filtroUbicacion.value.toLowerCase(),
+        estado: filtroEstado.value.toUpperCase()
+    };
+
+    const filas = document.querySelectorAll("table tbody tr");
+
+    filas.forEach(fila => {
+        const datos = [...fila.children].map(td => td.textContent.toLowerCase());
+
+        const coincide =
+            (valores.tipo === "" || datos[1].includes(valores.tipo.toLowerCase())) &&
+            datos[2].includes(valores.descripcion) &&
+            datos[3].includes(valores.ubicacion) &&
+            (valores.estado === "" || datos[4].includes(valores.estado.toLowerCase()));
+
+        fila.style.display = coincide ? "" : "none";
+    });
+}
+
+document.querySelectorAll("#filtroBox input, #filtroBox select").forEach(input =>
+    input.addEventListener("input", aplicarFiltros)
+);
+
+function limpiarFiltros() {
+    document.querySelectorAll("#filtroBox input, #filtroBox select").forEach(i => i.value = "");
+    aplicarFiltros();
+}
 </script>
 
 </body>

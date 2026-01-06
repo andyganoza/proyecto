@@ -1,80 +1,111 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="com.essalud.proyecto.beans.Tecnico"%>
 <%@ page import="com.essalud.proyecto.beans.Mantenimiento"%>
+<%@ page import="com.essalud.proyecto.beans.Tecnico"%>
 <%@ page import="java.util.List"%>
+
 <%
-    String url = request.getContextPath() + "/";
-    Mantenimiento m = (Mantenimiento) request.getAttribute("mantenimiento");
-    if (m == null) m = new Mantenimiento();
-    List<Tecnico> tecnicos = (List<Tecnico>) request.getAttribute("tecnicosActivos");
-    boolean esNuevo = (m.getIdMantenimiento() == 0);
+String url = request.getContextPath() + "/";
+Mantenimiento mantenimiento = (Mantenimiento) request.getAttribute("mantenimiento");
+if (mantenimiento == null) mantenimiento = new Mantenimiento();
+List<Tecnico> tecnicos = (List<Tecnico>) request.getAttribute("tecnicosActivos");
 %>
 
-<form id="formMantEditar" action="<%=url%>MantenimientosController" method="POST">
+<form action="<%=url%>MantenimientosController" method="POST" id="formMantenimientoEditar">
     <input type="hidden" name="op" value="modificar">
-    <input type="hidden" name="id" value="<%= m.getIdMantenimiento() %>">
+    <input type="hidden" name="id" value="<%= mantenimiento.getIdMantenimiento() %>">
 
+    <!-- TIPO DE INCIDENCIA -->
     <div class="mb-3">
-        <label class="form-label">Código incidencia *</label>
-        <input type="text" name="codigoIncidencia" class="form-control" required maxlength="50" value="<%= m.getCodigoIncidencia() != null ? m.getCodigoIncidencia() : "" %>">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Título *</label>
-        <input type="text" name="titulo" class="form-control" required maxlength="200" value="<%= m.getTitulo() != null ? m.getTitulo() : "" %>">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Descripción problema *</label>
-        <textarea name="descripcionProblema" class="form-control" rows="4" required><%= m.getDescripcionProblema() != null ? m.getDescripcionProblema() : "" %></textarea>
-    </div>
-
-    <div class="row g-2">
-        <div class="col-md-4 mb-2">
-            <label>Tipo</label>
-            <input type="text" name="tipoIncidencia" class="form-control" value="<%= m.getTipoIncidencia() != null ? m.getTipoIncidencia() : "" %>">
-        </div>
-        <div class="col-md-4 mb-2">
-            <label>Prioridad</label>
-            <select name="prioridad" class="form-select">
-                <option value="ALTA" <%= "ALTA".equalsIgnoreCase(m.getPrioridad()) ? "selected" : "" %>>ALTA</option>
-                <option value="MEDIA" <%= ("MEDIA".equalsIgnoreCase(m.getPrioridad()) || m.getPrioridad()==null) ? "selected" : "" %>>MEDIA</option>
-                <option value="BAJA" <%= "BAJA".equalsIgnoreCase(m.getPrioridad()) ? "selected" : "" %>>BAJA</option>
-            </select>
-        </div>
-        <div class="col-md-4 mb-2">
-            <label>Estado</label>
-            <select name="estado" class="form-select">
-                <option value="PENDIENTE" <%= "PENDIENTE".equalsIgnoreCase(m.getEstado()) ? "selected" : "" %>>PENDIENTE</option>
-                <option value="EN_PROCESO" <%= "EN_PROCESO".equalsIgnoreCase(m.getEstado()) ? "selected" : "" %>>EN_PROCESO</option>
-                <option value="RESUELTO" <%= "RESUELTO".equalsIgnoreCase(m.getEstado()) ? "selected" : "" %>>RESUELTO</option>
-                <option value="CERRADO" <%= "CERRADO".equalsIgnoreCase(m.getEstado()) ? "selected" : "" %>>CERRADO</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="mb-3 mt-2">
-        <label>Técnico (Activo)</label>
-        <select name="tecnicoId" class="form-select">
-            <option value="">-- Sin asignar --</option>
-            <% if (tecnicos != null) {
-                Integer tid = m.getTecnicoId();
-                for (Tecnico t : tecnicos) {
-            %>
-            <option value="<%= t.getIdTecnico() %>" <%= (tid!=null && tid==t.getIdTecnico()) ? "selected" : "" %>><%= t.getNombreCompleto() %> (<%= t.getCodigoTecnico() %>)</option>
-            <%  }
-            } %>
+        <label class="form-label">
+            <i class="fas fa-exclamation-triangle me-1"></i> Tipo de Incidencia <span class="text-danger">*</span>
+        </label>
+        <select name="tipoIncidencia" class="form-select" required>
+            <option value="">-- Seleccione --</option>
+            <option value="SOFTWARE" <%= "SOFTWARE".equalsIgnoreCase(mantenimiento.getTipoIncidencia()) ? "selected" : "" %>>SOFTWARE</option>
+            <option value="HARDWARE" <%= "HARDWARE".equalsIgnoreCase(mantenimiento.getTipoIncidencia()) ? "selected" : "" %>>HARDWARE</option>
         </select>
     </div>
 
+    <!-- DESCRIPCIÓN -->
+    <div class="mb-3">
+        <label class="form-label">
+            <i class="fas fa-align-left me-1"></i> Descripción <span class="text-danger">*</span>
+        </label>
+        <textarea name="descripcion" class="form-control" rows="3" required 
+                  placeholder="Describa detalladamente la incidencia..."><%= 
+            mantenimiento.getDescripcion() != null ? mantenimiento.getDescripcion() : "" %></textarea>
+    </div>
+
+    <!-- UBICACIÓN -->
+    <div class="mb-3">
+        <label class="form-label">
+            <i class="fas fa-map-marker-alt me-1"></i> Ubicación (Oficina) <span class="text-danger">*</span>
+        </label>
+        <input type="text" name="ubicacion" class="form-control" required
+               placeholder="Ej: Oficina de Sistemas, Piso 2"
+               value="<%= mantenimiento.getUbicacion() != null ? mantenimiento.getUbicacion() : "" %>">
+    </div>
+
+    <!-- ESTADO / TÉCNICO -->
+    <div class="row g-2">
+        <div class="col-md-6">
+            <label class="form-label"><i class="fas fa-traffic-light me-1"></i> Estado</label>
+            <select name="estado" class="form-select">
+                <option value="PENDIENTE" <%= "PENDIENTE".equalsIgnoreCase(mantenimiento.getEstado()) ? "selected" : "" %>>PENDIENTE</option>
+                <option value="EN ATENCION" <%= "EN ATENCION".equalsIgnoreCase(mantenimiento.getEstado()) ? "selected" : "" %>>EN ATENCIÓN</option>
+                <option value="FINALIZADO" <%= "FINALIZADO".equalsIgnoreCase(mantenimiento.getEstado()) ? "selected" : "" %>>FINALIZADO</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label"><i class="fas fa-user-cog me-1"></i> Técnico Asignado</label>
+            <select name="tecnicoId" class="form-select">
+                <option value="">-- Sin asignar --</option>
+
+                <%
+                if (tecnicos != null) {
+                    Integer tecnicoActual = mantenimiento.getTecnicoId();
+                    for (Tecnico t : tecnicos) {
+                        String sel = (tecnicoActual != null && tecnicoActual == t.getIdTecnico()) ? "selected" : "";
+                %>
+
+                <option value="<%= t.getIdTecnico() %>" <%= sel %>>
+                    <%= t.getNombreCompleto() %> (<%= t.getCodigoTecnico() %>)
+                </option>
+
+                <%  }
+                } %>
+
+            </select>
+        </div>
+    </div>
+
+    <!-- Información de fechas (solo lectura) -->
+    <div class="row g-2 mt-3">
+        <div class="col-md-4">
+            <label class="form-label text-muted"><i class="fas fa-calendar-plus me-1"></i> Fecha Registro</label>
+            <input type="text" class="form-control" readonly 
+                   value="<%= mantenimiento.getFechaRegistro() != null ? mantenimiento.getFechaRegistro().toString().substring(0, 16) : "N/A" %>">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label text-muted"><i class="fas fa-calendar-check me-1"></i> Fecha Atención</label>
+            <input type="text" class="form-control" readonly 
+                   value="<%= mantenimiento.getFechaAtencion() != null ? mantenimiento.getFechaAtencion().toString().substring(0, 16) : "N/A" %>">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label text-muted"><i class="fas fa-calendar-times me-1"></i> Fecha Finalización</label>
+            <input type="text" class="form-control" readonly 
+                   value="<%= mantenimiento.getFechaFinalizacion() != null ? mantenimiento.getFechaFinalizacion().toString().substring(0, 16) : "N/A" %>">
+        </div>
+    </div>
+
+    <!-- BOTONES -->
     <div class="mt-3 text-end">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Guardar Cambios
+        </button>
     </div>
 </form>
-
-<script>
-document.querySelector('#formMantEditar').addEventListener('submit', function(e){
-    // handled by parent modal interception
-});
-</script>
